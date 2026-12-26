@@ -32,5 +32,10 @@ completions before the deadline count; setup and final cleanup are excluded.
 A run with no successful handshakes exits with an error.
 
 The server uses an RSA-2048 / SHA-256 certificate, matching MsQuic's OpenSSL helper.
-TLS defaults still differ; align the key exchange and cipher suite before comparing
-cryptographic workloads. Disable key logging and qlog for performance measurements.
+Disable key logging and qlog for performance measurements.
+
+## Key exchange and cipher suite
+
+Client and server only support X25519MLKEM768, so connecting to a peer without it fails.
+The cipher suite can't be configured in crypto/tls. On CPUs with AES instructions, the
+server picks AES-128-GCM. The JSON output contains the key exchange and cipher suite used.
