@@ -1,6 +1,7 @@
 package perf
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"errors"
@@ -14,6 +15,8 @@ import (
 
 type HandshakeResult struct {
 	Type                 string  `json:"type"`
+	KeyExchange          string  `json:"keyExchange,omitempty"`
+	CipherSuite          string  `json:"cipherSuite,omitempty"`
 	TimeSeconds          float64 `json:"timeSeconds"`
 	Handshakes           uint64  `json:"handshakes"`
 	FailedHandshakes     uint64  `json:"failedHandshakes"`
@@ -40,6 +43,7 @@ func RunHandshakeClient(addr string, concurrency int, duration time.Duration, ke
 		InsecureSkipVerify: true,
 		ServerName:         serverName,
 		NextProtos:         []string{ALPN},
+		CurvePreferences:   curvePreferences,
 		KeyLogWriter:       keyLogFile,
 		// No session cache: every connection performs a full handshake.
 	}
@@ -71,6 +75,9 @@ func RunHandshakeClient(addr string, concurrency int, duration time.Duration, ke
 					results[i].FailedHandshakes++
 				default:
 					results[i].Handshakes++
+					tlsState := conn.ConnectionState().TLS
+					results[i].KeyExchange = tlsState.CurveID.String()
+					results[i].CipherSuite = tls.CipherSuiteName(tlsState.CipherSuite)
 				}
 				if conn != nil {
 					conn.CloseWithError(0, "")
@@ -85,6 +92,8 @@ func RunHandshakeClient(addr string, concurrency int, duration time.Duration, ke
 		result.Handshakes += r.Handshakes
 		result.FailedHandshakes += r.FailedHandshakes
 		result.IncompleteHandshakes += r.IncompleteHandshakes
+		result.KeyExchange = cmp.Or(result.KeyExchange, r.KeyExchange)
+		result.CipherSuite = cmp.Or(result.CipherSuite, r.CipherSuite)
 	}
 	result.HandshakesPerSecond = float64(result.Handshakes) / result.TimeSeconds
 	measurements <- result

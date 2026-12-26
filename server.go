@@ -25,6 +25,7 @@ func RunServer(addr string, keyLogFile io.Writer) error {
 		return err
 	}
 	tlsConf.NextProtos = []string{ALPN}
+	tlsConf.CurvePreferences = curvePreferences
 	tlsConf.KeyLogWriter = keyLogFile
 
 	conf := config.Clone()

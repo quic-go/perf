@@ -15,6 +15,8 @@ import (
 
 type Result struct {
 	Type            string  `json:"type"`
+	KeyExchange     string  `json:"keyExchange,omitempty"`
+	CipherSuite     string  `json:"cipherSuite,omitempty"`
 	TimeSeconds     float64 `json:"timeSeconds"`
 	UploadBytes     uint64  `json:"uploadBytes"`
 	UploadSeconds   float64 `json:"uploadSeconds,omitzero"`
@@ -31,6 +33,7 @@ func RunClient(addr string, uploadBytes, downloadBytes uint64, keyLogFile io.Wri
 		&tls.Config{
 			InsecureSkipVerify: true,
 			NextProtos:         []string{ALPN},
+			CurvePreferences:   curvePreferences,
 			KeyLogWriter:       keyLogFile,
 		},
 		config,
@@ -55,9 +58,12 @@ func RunClient(addr string, uploadBytes, downloadBytes uint64, keyLogFile io.Wri
 	}
 	log.Printf("uploaded %s: %.2fs (%s)", formatBytes(uploadBytes), uploadTook.Seconds(), formatBandwidth(uploadBytes, uploadTook))
 	log.Printf("downloaded %s: %.2fs (%s)", formatBytes(downloadBytes), downloadTook.Seconds(), formatBandwidth(downloadBytes, downloadTook))
+	tlsState := conn.ConnectionState().TLS
 	measurements <- Result{
 		TimeSeconds:     took.Seconds(),
 		Type:            "final",
+		KeyExchange:     tlsState.CurveID.String(),
+		CipherSuite:     tls.CipherSuiteName(tlsState.CipherSuite),
 		UploadBytes:     uploadBytes,
 		UploadSeconds:   uploadTook.Seconds(),
 		DownloadBytes:   downloadBytes,
