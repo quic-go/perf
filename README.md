@@ -31,7 +31,7 @@ JSON reports successful, failed, and incomplete handshakes, plus HPS. Only clien
 completions before the deadline count; setup and final cleanup are excluded.
 A run with no successful handshakes exits with an error.
 
-The server uses an RSA-2048 / SHA-256 certificate, matching MsQuic's OpenSSL helper.
+The server uses an ECDSA P-384 certificate. MsQuic's secnetperf uses RSA-2048 by default.
 Disable key logging and qlog for performance measurements.
 
 ## Key exchange and cipher suite
