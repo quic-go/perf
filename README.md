@@ -26,12 +26,12 @@ go run cmd/main.go handshake --address=<server ip>:<server port> --concurrency=6
 ```
 
 The client repeatedly connects and closes without resumption or application data.
-Defaults match MsQuic's HPS preset: 16 concurrent handshakes per CPU for 12 seconds.
+By default, it runs 16 concurrent handshakes per CPU for 12 seconds.
 JSON reports successful, failed, and incomplete handshakes, plus HPS. Only client
 completions before the deadline count; setup and final cleanup are excluded.
 A run with no successful handshakes exits with an error.
 
-The server uses an RSA-2048 / SHA-256 certificate, matching MsQuic's OpenSSL helper.
+The server uses an ECDSA P-384 certificate.
 Disable key logging and qlog for performance measurements.
 
 ## Key exchange and cipher suite
