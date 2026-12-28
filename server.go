@@ -70,7 +70,7 @@ func handleStream(str io.ReadWriteCloser) error {
 		return err
 	}
 	amount := binary.BigEndian.Uint64(b)
-	b = make([]byte, 16*1024)
+	b = make([]byte, 32*1024) // same as io.Copy
 	// receive data until the client sends a FIN
 	for {
 		if _, err := str.Read(b); err != nil {
