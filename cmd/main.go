@@ -23,6 +23,7 @@ type Options struct {
 	Throughput struct {
 		UploadBytes   string `long:"upload-bytes" description:"upload bytes #[KMG]"`
 		DownloadBytes string `long:"download-bytes" description:"download bytes #[KMG]"`
+		ConnectIP     bool   `long:"connect-ip" description:"use TCP in a CONNECT-IP tunnel instead of a QUIC stream"`
 	} `command:"throughput" description:"measure throughput"`
 	Handshake struct {
 		Concurrency int           `long:"concurrency" description:"concurrent handshakes (default: 16 per CPU)"`
@@ -75,6 +76,7 @@ func main() {
 		case "throughput":
 			err = perf.RunClient(
 				opt.Address,
+				opt.Throughput.ConnectIP,
 				perf.ParseBytes(opt.Throughput.UploadBytes),
 				perf.ParseBytes(opt.Throughput.DownloadBytes),
 				keyLogFile,

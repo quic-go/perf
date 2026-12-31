@@ -20,12 +20,14 @@ import (
 	"github.com/quic-go/quic-go"
 )
 
+var serveConnectIP = func(conn *quic.Conn) { conn.CloseWithError(0, "built without -tags connectip") }
+
 func RunServer(addr string, keyLogFile io.Writer) error {
 	tlsConf, err := generateSelfSignedTLSConfig()
 	if err != nil {
 		return err
 	}
-	tlsConf.NextProtos = []string{ALPN}
+	tlsConf.NextProtos = []string{ALPN, "h3"}
 	tlsConf.CurvePreferences = curvePreferences
 	tlsConf.KeyLogWriter = keyLogFile
 
@@ -40,6 +42,10 @@ func RunServer(addr string, keyLogFile io.Writer) error {
 		conn, err := ln.Accept(context.Background())
 		if err != nil {
 			return fmt.Errorf("accept errored: %w", err)
+		}
+		if conn.ConnectionState().TLS.NegotiatedProtocol == "h3" {
+			go serveConnectIP(conn)
+			continue
 		}
 		go handleConn(conn)
 	}

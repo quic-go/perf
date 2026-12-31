@@ -24,15 +24,23 @@ type Result struct {
 	DownloadSeconds float64 `json:"downloadSeconds,omitzero"`
 }
 
-func RunClient(addr string, uploadBytes, downloadBytes uint64, keyLogFile io.Writer, measurements chan<- any) error {
+var dialConnectIP = func(context.Context, *quic.Conn) (io.ReadWriteCloser, error) {
+	return nil, errors.New("built without -tags connectip")
+}
+
+func RunClient(addr string, connectIP bool, uploadBytes, downloadBytes uint64, keyLogFile io.Writer, measurements chan<- any) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	alpn := ALPN
+	if connectIP {
+		alpn = "h3"
+	}
 	conn, err := quic.DialAddr(
 		ctx,
 		addr,
 		&tls.Config{
 			InsecureSkipVerify: true,
-			NextProtos:         []string{ALPN},
+			NextProtos:         []string{alpn},
 			CurvePreferences:   curvePreferences,
 			KeyLogWriter:       keyLogFile,
 		},
@@ -43,11 +51,16 @@ func RunClient(addr string, uploadBytes, downloadBytes uint64, keyLogFile io.Wri
 	}
 	defer conn.CloseWithError(quic.ApplicationErrorCode(quic.NoError), "")
 
-	start := time.Now()
-	str, err := conn.OpenStream()
+	var str io.ReadWriteCloser
+	if connectIP {
+		str, err = dialConnectIP(ctx, conn)
+	} else {
+		str, err = conn.OpenStream()
+	}
 	if err != nil {
 		return err
 	}
+	start := time.Now()
 	uploadTook, downloadTook, err := transfer(str, uploadBytes, downloadBytes, measurements)
 	took := time.Since(start)
 	// Close the connection before logging the statistics, so that they're final.

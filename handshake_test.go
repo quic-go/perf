@@ -28,7 +28,7 @@ func TestClientScenarios(t *testing.T) {
 	}()
 
 	measurements := make(chan any, 1)
-	require.NoError(t, RunClient(ln.Addr().String(), 12345, 54321, nil, measurements))
+	require.NoError(t, RunClient(ln.Addr().String(), false, 12345, 54321, nil, measurements))
 	throughput := (<-measurements).(Result)
 	require.Equal(t, "final", throughput.Type)
 	require.Equal(t, uint64(12345), throughput.UploadBytes)
