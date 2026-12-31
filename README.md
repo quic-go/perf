@@ -20,6 +20,12 @@ go run cmd/main.go throughput --address=<server ip>:<server port> --upload-bytes
 
 A pprof endpoint is available at port 6061.
 
+With `--connect-ip`, the transfer uses a TCP connection in a CONNECT-IP tunnel, which sends its packets in QUIC datagrams.
+This only works on Linux, between two hosts, and needs to be enabled on both of them:
+```commandline
+go build -tags connectip -o perf ./cmd && sudo setcap cap_net_admin=ep perf
+```
+
 ### Handshakes per second
 ```commandline
 go run cmd/main.go handshake --address=<server ip>:<server port> --concurrency=64 --duration=30s
